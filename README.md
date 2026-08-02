@@ -221,4 +221,4 @@ O deploy da aplicação é feito no **Render**, utilizando **Docker** (via `Dock
 
 ## 👤 Desenvolvido por:
 
-**Seu Nome Aqui**
+**Luiza Valentina**
