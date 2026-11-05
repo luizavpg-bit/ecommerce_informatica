@@ -32,8 +32,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
 	@Override
 	protected void doFilterInternal(@NonNull HttpServletRequest request,
-			@NonNull HttpServletResponse response,
-			@NonNull FilterChain filterChain) throws ServletException, IOException {
+									@NonNull HttpServletResponse response,
+									@NonNull FilterChain filterChain) throws ServletException, IOException {
 
 		try {
 			String token = extractTokenFromRequest(request);
@@ -47,7 +47,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 			filterChain.doFilter(request, response);
 
 		} catch (ExpiredJwtException | SignatureException | MalformedJwtException
-				| UsernameNotFoundException e) {
+				 | UsernameNotFoundException e) {
 			response.setStatus(HttpStatus.UNAUTHORIZED.value());
 		}
 	}

@@ -6,6 +6,7 @@ import java.util.Date;
 
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
@@ -17,22 +18,18 @@ import io.jsonwebtoken.security.Keys;
 @Component
 public class JwtService {
 
-	private String secret = "5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437";
-	private Duration expiration = Duration.ofMinutes(60);
+	private final SecretKey signingKey;
+	private final Duration expiration;
 
-	private SecretKey signingKey;
-
-	private SecretKey getSigningKey() {
-		if (signingKey == null) {
-			byte[] keyBytes = Decoders.BASE64.decode(secret);
-			signingKey = Keys.hmacShaKeyFor(keyBytes);
-		}
-		return signingKey;
+	public JwtService(@Value("${jwt.secret}") String secret,
+					  @Value("${jwt.expiration-minutes:60}") long expirationMinutes) {
+		this.signingKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
+		this.expiration = Duration.ofMinutes(expirationMinutes);
 	}
 
 	private Claims extractAllClaims(String token) {
 		return Jwts.parser()
-				.verifyWith(getSigningKey())
+				.verifyWith(signingKey)
 				.build()
 				.parseSignedClaims(token)
 				.getPayload();
@@ -47,9 +44,7 @@ public class JwtService {
 	}
 
 	public boolean validateToken(String token, UserDetails userDetails) {
-		Claims claims = extractAllClaims(token);
-		return claims.getSubject().equals(userDetails.getUsername()) &&
-				claims.getExpiration().after(new Date());
+		return extractUsername(token).equals(userDetails.getUsername());
 	}
 
 	public String generateToken(String username) {
@@ -58,8 +53,7 @@ public class JwtService {
 				.subject(username)
 				.issuedAt(Date.from(now))
 				.expiration(Date.from(now.plus(expiration)))
-				.signWith(getSigningKey())
+				.signWith(signingKey)
 				.compact();
 	}
-
 }
